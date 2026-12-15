@@ -1,0 +1,157 @@
+PROJECT 01 – SUPERSTORE
+DAX MEASURES AND CALCULATED COLUMNS
+Table name: Superstore
+
+HOW TO USE
+1. In Power BI Desktop, select the Superstore table in the Fields/Data pane.
+2. For each measure, choose Modeling (or Table tools) > New measure.
+3. Paste one measure expression at a time.
+4. For calculated columns, choose New column and paste the column expression.
+5. Confirm the column names match the imported table exactly.
+6. Set formats as noted below.
+
+============================================================
+A. CORE MEASURES
+============================================================
+
+Total Sales =
+SUM(Superstore[Sales])
+
+Total Profit =
+SUM(Superstore[Profit])
+
+Total Quantity =
+SUM(Superstore[Quantity])
+
+Total Records =
+COUNTROWS(Superstore)
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+Average Sales per Record =
+DIVIDE([Total Sales], [Total Records], 0)
+
+Average Profit per Record =
+DIVIDE([Total Profit], [Total Records], 0)
+
+Average Discount % =
+AVERAGE(Superstore[Discount])
+
+============================================================
+B. PROFITABILITY / LOSS MEASURES
+============================================================
+
+Loss-Making Records =
+CALCULATE(
+    COUNTROWS(Superstore),
+    Superstore[Profit] < 0
+)
+
+Loss-Making Sales =
+CALCULATE(
+    [Total Sales],
+    Superstore[Profit] < 0
+)
+
+Profitable Records =
+CALCULATE(
+    COUNTROWS(Superstore),
+    Superstore[Profit] > 0
+)
+
+Loss-Making Record % =
+DIVIDE(
+    [Loss-Making Records],
+    [Total Records],
+    0
+)
+
+============================================================
+C. CALCULATED COLUMN – DISCOUNT BAND
+============================================================
+
+Discount Band =
+SWITCH(
+    TRUE(),
+    Superstore[Discount] = 0, "No Discount",
+    Superstore[Discount] <= 0.10, "1–10%",
+    Superstore[Discount] <= 0.20, "11–20%",
+    Superstore[Discount] <= 0.30, "21–30%",
+    Superstore[Discount] <= 0.50, "31–50%",
+    "Above 50%"
+)
+
+NOTE:
+This banding assumes Discount is stored as a decimal fraction (for example,
+0.10 means 10%). Confirm the source's discount convention before use.
+
+============================================================
+D. CALCULATED COLUMN – PROFIT STATUS
+============================================================
+
+Profit Status =
+SWITCH(
+    TRUE(),
+    Superstore[Profit] < 0, "Loss",
+    Superstore[Profit] = 0, "Break-even",
+    "Profit"
+)
+
+============================================================
+E. CALCULATED COLUMN – DISCOUNT BAND SORT
+============================================================
+
+Discount Band Sort =
+SWITCH(
+    Superstore[Discount Band],
+    "No Discount", 1,
+    "1–10%", 2,
+    "11–20%", 3,
+    "21–30%", 4,
+    "31–50%", 5,
+    "Above 50%", 6
+)
+
+After creating this column:
+1. Select the Discount Band column in Data view or Model view.
+2. Open Column tools.
+3. Choose Sort by column > Discount Band Sort.
+
+============================================================
+F. FORMATTING RECOMMENDATIONS
+============================================================
+
+Total Sales: numeric or currency format with separators and 2 decimals.
+Total Profit: numeric or currency format with separators and 2 decimals.
+Average Sales per Record: numeric or currency format with 2 decimals.
+Average Profit per Record: numeric or currency format with 2 decimals.
+Profit Margin %: Percentage, usually 2 decimal places.
+Average Discount %: Percentage, usually 2 decimal places, if source values are fractions.
+Total Quantity: Whole number.
+Total Records: Whole number.
+Loss-Making Records: Whole number.
+Profitable Records: Whole number.
+Loss-Making Record %: Percentage, usually 2 decimal places.
+Loss-Making Sales: numeric or currency format with 2 decimals.
+
+CURRENCY WARNING:
+The CSV itself does not explicitly establish the currency. Do not label values as USD,
+INR or another currency unless confirmed from the dataset source/metadata. Use a
+neutral numeric format until verified.
+
+============================================================
+G. INTERPRETATION AND LIMITATIONS
+============================================================
+
+- Total Records counts rows, not distinct orders.
+- Average Sales per Record is not Average Order Value.
+- Loss-Making Records counts rows where Profit is below zero.
+- Loss-Making Sales sums Sales for loss-making rows; it is not the amount of loss.
+- Total Profit sums the Profit field, including negative values.
+- Profit Margin % is a ratio of aggregated profit to aggregated sales in the
+  current filter context.
+- No Order Date field is present; do not create time intelligence measures.
+- No Order ID is present; do not calculate distinct orders.
+- No Customer ID is present; do not calculate customer counts or retention.
+- No Product Name is present; product analysis is limited to Category and Sub-Category.
