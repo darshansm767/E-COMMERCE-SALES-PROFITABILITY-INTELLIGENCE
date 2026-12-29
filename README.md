@@ -285,7 +285,7 @@ Through this project, I gained practical experience in:
 
 Darshan S M
 
-MBA Student | Aspiring Data Analyst | Business Analytics Enthusiast
+MBA Student |Data Analyst | Business Analytics Enthusiast
 
 GitHub: https://github.com/darshansm767
 
